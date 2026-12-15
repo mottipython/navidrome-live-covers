@@ -15,16 +15,19 @@ Navidrome asks the plugin only at the `external` step of `CoverArtPriority`, so 
 
 ## Install
 
-1. Build: `./build.sh` (needs podman; uses the `tinygo/tinygo` image). The result is `plugin/live-covers.ndp`.
+1. Download `live-covers.ndp` from the [latest release](https://github.com/mottipython/navidrome-live-covers/releases/latest),
+   or build it: `./build.sh` (needs podman; uses the `tinygo/tinygo` image), giving `plugin/live-covers.ndp`.
 2. Copy `live-covers.ndp` into Navidrome's plugins folder (`<DataFolder>/plugins`).
 3. Add it to the agents, first so it is asked before the others:
    `ND_AGENTS: "live-covers,deezer,listenbrainz"`
-4. Restart Navidrome, then enable **Live Covers** under Plugins in the web UI.
+4. Restart Navidrome, then enable it: under Plugins in the web UI, or
+   `docker exec navidrome /app/navidrome plugin enable live-covers`.
+
+Needs Navidrome 0.60 or later with plugins enabled (tested on 0.65).
 
 The plugin only talks to `phish.in`, `musicbrainz.org` and `coverartarchive.org`.
 
 ## Album names it understands
 
-Any album name containing a date as `YYYY-MM-DD` is treated as a show. The companion
-script in the `live-covers` project renames live-show tags to
-`Band · YYYY-MM-DD · Venue, City` and merges a show's sets into one album.
+Any album name containing a date as `YYYY-MM-DD` is treated as a show, for example
+`Phish · 2013-07-19 · FirstMerit Bank Pavilion, Chicago, IL` or `1977-05-08 Barton Hall`.
