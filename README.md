@@ -23,7 +23,7 @@ Navidrome asks the plugin only at the `external` step of `CoverArtPriority`, so 
 4. Restart Navidrome, then enable it: under Plugins in the web UI, or
    `docker exec navidrome /app/navidrome plugin enable live-covers`.
 
-Needs Navidrome 0.60 or later with plugins enabled (tested on 0.65).
+Tested on Navidrome 0.65 with plugins enabled.
 
 The plugin only talks to `phish.in`, `musicbrainz.org` and `coverartarchive.org`.
 
