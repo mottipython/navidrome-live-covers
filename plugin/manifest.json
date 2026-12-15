@@ -1,0 +1,12 @@
+{
+  "name": "Live Covers",
+  "author": "mottipython",
+  "version": "0.1.0",
+  "description": "Album covers for live shows and releases: phish.in show art for Phish tapes, Cover Art Archive for official releases (including live releases found by show date).",
+  "permissions": {
+    "http": {
+      "reason": "Look up covers on phish.in, MusicBrainz and Cover Art Archive",
+      "requiredHosts": ["phish.in", "musicbrainz.org", "coverartarchive.org"]
+    }
+  }
+}
