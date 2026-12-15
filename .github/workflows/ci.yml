@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: PDK checkout
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/navidrome/navidrome.git nd-src
+          git -C nd-src sparse-checkout set plugins/pdk/go
+      - run: cd plugin && go vet ./... && go test ./...
+      - run: cd plugin && go test -run xxx -fuzz FuzzNorm -fuzztime 20s && go test -run xxx -fuzz FuzzShowDate -fuzztime 20s
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest && cd plugin && govulncheck ./...
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-covers.ndp
+          path: plugin/live-covers.ndp
