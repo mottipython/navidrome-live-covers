@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ./build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: live-covers.ndp
           path: plugin/live-covers.ndp
