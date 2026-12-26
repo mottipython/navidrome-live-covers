@@ -60,3 +60,12 @@ func TestQuoted(t *testing.T) {
 		t.Errorf("quoted = %s", got)
 	}
 }
+
+func TestTooLittleToSearchFor(t *testing.T) {
+	if img, err := datedRelease("", "1977", "05", "08"); img != "" || err != nil {
+		t.Errorf("no artist: %q, %v", img, err)
+	}
+	if img, err := releaseGroup("Band", "???"); img != "" || err != nil {
+		t.Errorf("no letters in the title: %q, %v", img, err)
+	}
+}

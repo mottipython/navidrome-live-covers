@@ -120,6 +120,11 @@ func datedRelease(artist, y, m, d string) (string, error) {
 		fmt.Sprintf("%d/%d/%s", mi, di, y),
 		y + "-" + m + "-" + d,
 		fmt.Sprintf("%d-%d-%s", mi, di, y[2:]),
+		m + "/" + d + "/" + y[2:],
+		m + "/" + d + "/" + y,
+	}
+	if artist == "" {
+		return "", nil // a date alone would match any band's show
 	}
 	q := fmt.Sprintf(`artist:"%s" AND ("%s")`, quoted(artist), strings.Join(forms, `" OR "`))
 	res, err := searchRG(q)
@@ -156,7 +161,7 @@ func hasDate(title, date string) bool {
 // releaseGroup matches a studio or official album by exact (normalised) title.
 func releaseGroup(artist, album string) (string, error) {
 	title := strings.Trim(discTail.ReplaceAllString(album, ""), " -_")
-	if title == "" || strings.EqualFold(title, "unknown album") {
+	if norm(title) == "" || strings.EqualFold(title, "unknown album") {
 		return "", nil
 	}
 	q := fmt.Sprintf(`releasegroup:"%s"`, quoted(title))
