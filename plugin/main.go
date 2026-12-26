@@ -102,6 +102,11 @@ func searchRG(query string) (*rgSearch, error) {
 	return &res, err
 }
 
+// quoted escapes text for use inside a quoted search phrase, as in "Weird Al" Yankovic.
+func quoted(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(s)
+}
+
 func caaGroup(id string) string {
 	return "https://coverartarchive.org/release-group/" + id + "/front-500"
 }
@@ -116,19 +121,36 @@ func datedRelease(artist, y, m, d string) (string, error) {
 		y + "-" + m + "-" + d,
 		fmt.Sprintf("%d-%d-%s", mi, di, y[2:]),
 	}
-	q := fmt.Sprintf(`artist:"%s" AND ("%s")`, artist, strings.Join(forms, `" OR "`))
+	q := fmt.Sprintf(`artist:"%s" AND ("%s")`, quoted(artist), strings.Join(forms, `" OR "`))
 	res, err := searchRG(q)
 	if err != nil {
 		return "", err
 	}
 	for _, rg := range res.ReleaseGroups {
 		for _, f := range forms {
-			if strings.Contains(rg.Title, f) {
+			if hasDate(rg.Title, f) {
 				return caaGroup(rg.ID), nil
 			}
 		}
 	}
 	return "", nil
+}
+
+// hasDate reports whether title holds date on its own: "1/5/77" is not in "11/5/77",
+// nor "5/8/19" in "5/8/1977".
+func hasDate(title, date string) bool {
+	digit := func(i int) bool { return i >= 0 && i < len(title) && title[i] >= '0' && title[i] <= '9' }
+	for from := 0; ; {
+		at := strings.Index(title[from:], date)
+		if at < 0 {
+			return false
+		}
+		at += from
+		if !digit(at-1) && !digit(at+len(date)) {
+			return true
+		}
+		from = at + 1
+	}
 }
 
 // releaseGroup matches a studio or official album by exact (normalised) title.
@@ -137,9 +159,9 @@ func releaseGroup(artist, album string) (string, error) {
 	if title == "" || strings.EqualFold(title, "unknown album") {
 		return "", nil
 	}
-	q := fmt.Sprintf(`releasegroup:"%s"`, title)
+	q := fmt.Sprintf(`releasegroup:"%s"`, quoted(title))
 	if artist != "" {
-		q += fmt.Sprintf(` AND artist:"%s"`, artist)
+		q += fmt.Sprintf(` AND artist:"%s"`, quoted(artist))
 	}
 	res, err := searchRG(q)
 	if err != nil {

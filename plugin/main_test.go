@@ -38,3 +38,25 @@ func FuzzShowDate(f *testing.F) {
 		_ = discTail.ReplaceAllString(s, "")
 	})
 }
+
+func TestHasDate(t *testing.T) {
+	for _, c := range []struct {
+		title, date string
+		want        bool
+	}{
+		{"Cornell 5/8/77", "5/8/77", true},
+		{"Boston 11/5/77", "1/5/77", false},
+		{"Cornell 5/8/1977", "5/8/19", false},
+		{"11/5/77 and 1/5/77", "1/5/77", true},
+	} {
+		if got := hasDate(c.title, c.date); got != c.want {
+			t.Errorf("hasDate(%q, %q) = %v", c.title, c.date, got)
+		}
+	}
+}
+
+func TestQuoted(t *testing.T) {
+	if got := quoted(`"Weird Al" \ Yankovic`); got != `\"Weird Al\" \\ Yankovic` {
+		t.Errorf("quoted = %s", got)
+	}
+}
